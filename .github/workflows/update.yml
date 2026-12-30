@@ -1,0 +1,51 @@
+name: update
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - id: version
+        run: |
+          latest=$(npm view shevchenko version)
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
+          if [ "$latest" != "$(cat UPSTREAM_VERSION)" ] && ! git ls-remote --exit-code origin "refs/heads/shevchenko-$latest" > /dev/null; then
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-dotnet@v4
+        if: steps.version.outputs.new
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        if: steps.version.outputs.new
+        with:
+          node-version: 24
+      - name: Regenerate the data and compare every form
+        if: steps.version.outputs.new
+        env:
+          LATEST: ${{ steps.version.outputs.latest }}
+        run: |
+          set -o pipefail
+          bash tools/update.sh "$LATEST" | tee result.txt
+          dotnet test tests/Vidminok.Tests
+      - if: steps.version.outputs.new
+        env:
+          LATEST: ${{ steps.version.outputs.latest }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          result=$(tail -1 result.txt)
+          rm result.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "shevchenko-$LATEST"
+          git add -A
+          git commit -m "Update to shevchenko.js $LATEST"
+          git push origin "shevchenko-$LATEST"
+          gh pr create --title "Update to shevchenko.js $LATEST" --body "Data from shevchenko.js $LATEST. Comparison with the original: $result"

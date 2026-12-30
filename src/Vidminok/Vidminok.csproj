@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;netstandard2.0</TargetFrameworks>
+    <IsAotCompatible Condition="'$(TargetFramework)' == 'net8.0'">true</IsAotCompatible>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PathMap>$(MSBuildProjectDirectory)=/vidminok</PathMap>
+    <Version>0.1.0</Version>
+    <PackageId>Vidminok</PackageId>
+    <Authors>Roman Zhykhor</Authors>
+    <Description>Відмінювання українських ПІБ для .NET. Declension of Ukrainian personal names: a native port of shevchenko.js without dependencies.</Description>
+    <PackageTags>ukrainian;declension;names;grammar;відмінювання;відмінки;ПІБ;shevchenko</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/Alrighter/vidminok</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/Alrighter/vidminok</RepositoryUrl>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="../../README.md" Pack="true" PackagePath="/" Visible="false" />
+    <None Include="../../THIRD-PARTY-NOTICES.txt" Pack="true" PackagePath="/" Visible="false" />
+    <InternalsVisibleTo Include="Vidminok.Tests" />
+  </ItemGroup>
+</Project>
