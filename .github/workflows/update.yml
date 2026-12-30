@@ -13,10 +13,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           latest=$(npm view shevchenko version)
           echo "latest=$latest" >> "$GITHUB_OUTPUT"
-          if [ "$latest" != "$(cat UPSTREAM_VERSION)" ] && ! git ls-remote --exit-code origin "refs/heads/shevchenko-$latest" > /dev/null; then
+          if [ "$latest" != "$(cat UPSTREAM_VERSION)" ] && [ "$(gh pr list --head "shevchenko-$latest" --state all --json number --jq length)" = 0 ]; then
             echo "new=true" >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/setup-dotnet@v4
@@ -47,5 +49,5 @@ jobs:
           git switch -c "shevchenko-$LATEST"
           git add -A
           git commit -m "Update to shevchenko.js $LATEST"
-          git push origin "shevchenko-$LATEST"
-          gh pr create --title "Update to shevchenko.js $LATEST" --body "Data from shevchenko.js $LATEST. Comparison with the original: $result"
+          git push --force origin "shevchenko-$LATEST"
+          gh pr create --base "$GITHUB_REF_NAME" --head "shevchenko-$LATEST" --title "Update to shevchenko.js $LATEST" --body "Data from shevchenko.js $LATEST. Comparison with the original: $result"

@@ -34,6 +34,8 @@ dotnet nuget add source "$PWD/packages" --name vidminok
 dotnet add package Vidminok
 ```
 
+У Windows PowerShell 5.1 пишіть `curl.exe` замість `curl`.
+
 Підтримуються .NET 8 і новіші, а через .NET Standard 2.0 ще й .NET Framework 4.8.
 
 ## Використання
